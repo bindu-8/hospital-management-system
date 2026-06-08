@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Bill -Lakeview Hospital</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+    background: rgba(255, 255, 255, 0.85); /* Glassmorphism */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin: 20px;
+    padding: 15px 50px;
+    border-radius: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 20px;
+    z-index: 1000;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.3s ease;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #444;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 5px 0;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #667eea;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.btn {
+    padding: 12px 25px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    border: none;
+}
+
+.btn-outline {
+    background: rgba(102, 126, 234, 0.1);
+    color: #667eea;
+    border: 1px solid rgba(102, 126, 234, 0.4);
+}
+
+.btn-outline:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+
+/* Container */
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Form */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+/* Table */
+table {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #667eea;
+    color: white;
+}
+
+/* Total */
+.total-box {
+    text-align: right;
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Buttons */
+.action-btn {
+    margin-top: 15px;
+    background: #667eea;
+}
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 60px 20px 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-column h4 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+            font-weight: 600;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .logo-icon {
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .footer-about {
+            color: #b0b0b0;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .footer-links, .footer-contact {
+            list-style: none;
+            padding: 0;
+        }
+        .footer-links li, .footer-contact li {
+            margin-bottom: 12px;
+            transition: transform 0.2s;
+        }
+        .footer-links li:hover {
+            transform: translateX(5px);
+        }
+        .footer-links a {
+            color: #b0b0b0;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .footer-links a:hover {
+            color: #667eea;
+            text-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+        .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+        .social-icon:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            border-color: transparent;
+        }
+        .newsletter {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        .newsletter-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .newsletter-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 13px;
+        }
+        .newsletter-form input::placeholder { color: #888; }
+        .newsletter-form button {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .newsletter-form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 25px;
+            margin-top: 20px;
+        }
+        .footer-bottom-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-bottom-links {
+            display: flex;
+            gap: 25px;
+        }
+        .footer-bottom-links a {
+            color: #888;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s;
+        }
+        .footer-bottom-links a:hover { color: #667eea; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 15px; padding: 15px 20px; }
+            .hero { padding: 60px 20px; min-height: 60vh; }
+            .hero h1 { font-size: 32px; }
+            .services, .doctors, .cta { padding: 60px 20px; }
+            .stats { padding: 60px 20px; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .newsletter-form { flex-direction: column; }
+            .newsletter-form button { width: 100%; }
+            .footer-bottom-content { flex-direction: column; text-align: center; }
+        }
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <a href="home.html" class="logo">
+        <span>🏥</span>Lakeview Hospital
+    </a>
+    <ul class="nav-links">
+        <li><a href="home.html#home">Home</a></li>
+        <li><a href="home.html#services">Services</a></li>
+        <li id="nav-doctors-li" style="display: none;"><a href="doctor-list.html">Doctors</a></li>
+        <li><a href="home.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-buttons" id="nav-auth-section">
+        <!-- Auth section dynamically filled by syncNavbar() -->
+        <a href="index.html" class="btn btn-outline" id="nav-login-btn">🔐 Login</a>
+        <a href="register.html" class="btn btn-primary" id="nav-register-btn">📝 Register</a>
+    </div>
+</nav>
+
+
+<!-- Main -->
+<div class="container">
+<div class="card">
+
+<h2 style="text-align:center; margin-bottom:20px;">💊 Pharmacy Billing</h2>
+
+<!-- Patient -->
+<div class="form-group">
+    <label>Patient Name</label>
+    <select id="patientName" style="width: 100%; padding: 14px; border-radius: 10px; border: 2px solid #ddd; background: white;">
+        <option value="">Select a patient</option>
+    </select>
+</div>
+
+<!-- Medicine Inputs -->
+<div class="form-row">
+    <div class="form-group">
+        <label>Medicine</label>
+        <input type="text" id="medicine" placeholder="Enter medicine name">
+    </div>
+
+    <div class="form-group">
+        <label>Qty</label>
+        <input type="number" id="qty" placeholder="0">
+    </div>
+
+    <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" id="price" placeholder="0.00">
+    </div>
+</div>
+
+<button onclick="addMedicine()">➕ Add Medicine</button>
+
+<!-- Table -->
+<table id="billTable">
+    <thead>
+        <tr>
+            <th>Medicine</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<!-- Total and Summary -->
+<div class="total-box" style="margin-top: 25px; padding: 25px; background: rgba(102, 126, 234, 0.05); border: 2px dashed #667eea; border-radius: 15px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; color: #555;">
+        <span>Number of Items:</span>
+        <strong id="itemCount">0</strong>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; color: #333; border-top: 1px solid #ddd; padding-top: 10px;">
+        <span>Real-Time Medicine Charge:</span>
+        <span>₹ <span id="grandTotal">0</span></span>
+    </div>
+</div>
+
+<button class="action-btn" onclick="generateBill()" style="margin-top: 20px;">🧾 Generate Bill</button>
+
+</div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-column">
+                <div class="footer-logo">
+                    <span class="logo-icon">🏥</span>
+                    <span class="logo-text">HealthCare Plus</span>
+                </div>
+                <p class="footer-about">
+                    Providing compassionate, world-class healthcare since 2000. 
+                    Your health is our mission.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-icon" title="Facebook">📘</a>
+                    <a href="#" class="social-icon" title="Twitter">🐦</a>
+                    <a href="#" class="social-icon" title="Instagram">📷</a>
+                    <a href="#" class="social-icon" title="LinkedIn">💼</a>
+                    <a href="#" class="social-icon" title="YouTube">📺</a>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="home.html">🏠 Home</a></li>
+                    <li><a href="index.html">🔐 Login</a></li>
+                    <li><a href="register.html">📝 Register</a></li>
+                    <li><a href="book-appointment.html">📅 Book Appointment</a></li>
+                    <li><a href="doctor-list.html">👨‍⚕️ Find a Doctor</a></li>
+                    <li><a href="dashboard.html">📊 Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h4>Our Services</h4>
+                <ul class="footer-links">
+                    <li><a href="#">❤️ Cardiology</a></li>
+                    <li><a href="#">🧠 Neurology</a></li>
+                    <li><a href="#">👶 Pediatrics</a></li>
+                    <li><a href="#">🤰 Gynecology</a></li>
+                    <li><a href="#">🦴 Orthopedics</a></li>
+                    <li><a href="#">🔬 Diagnostic Lab</a></li>
+                    <li><a href="#">🚑 Emergency 24/7</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column" id="contact">
+                <h4>Contact Us</h4>
+                <ul class="footer-contact">
+                    <li>📍 123 Health Street, Bengaluru, Karnataka 560001</li>
+                    <li>📞 <a href="tel:+919876543210">+91 9876543210</a></li>
+                    <li>✉️ <a href="mailto:info@healthcareplus.com">info@healthcareplus.com</a></li>
+                    <li>🕒 Emergency: <strong>24/7</strong></li>
+                </ul>
+                <div class="newsletter">
+                    <h5>📩 Subscribe to Newsletter</h5>
+                    <p>Get health tips and updates</p>
+                    <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                        <input type="email" placeholder="Your email" required>
+                        <button type="submit">➤</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>&copy; 2026 <strong>HealthCare Plus</strong>. All rights reserved. | Bengaluru, India</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                    <a href="#">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+let grandTotal = 0;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    syncNavbar();
+    fetchPatients();
+});
+
+async function fetchPatients() {
+    try {
+        const response = await fetch('/api/patients');
+        if (response.ok) {
+            const patients = await response.json();
+            const select = document.getElementById('patientName');
+            patients.forEach(patient => {
+                const name = patient.user ? patient.user.name : `Patient #${patient.id}`;
+                const option = document.createElement('option');
+                option.value = patient.id; // Store ID as the value
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error fetching patients:', error);
+    }
+}
+
+function addMedicine() {
+    const med = document.getElementById("medicine").value;
+    const qty = document.getElementById("qty").value;
+    const price = document.getElementById("price").value;
+
+    if (!med || !qty || !price) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    const total = qty * price;
+    grandTotal += total;
+
+    const table = document.getElementById("billTable").querySelector("tbody");
+
+    const row = `
+        <tr>
+            <td>${med}</td>
+            <td>${qty}</td>
+            <td>${price}</td>
+            <td>${total}</td>
+        </tr>
+    `;
+
+    table.innerHTML += row;
+    document.getElementById("grandTotal").innerText = grandTotal;
+    
+    // Update real-time summary
+    const rows = Array.from(document.querySelectorAll('#billTable tbody tr'));
+    document.getElementById("itemCount").innerText = rows.length;
+
+    // Clear inputs
+    document.getElementById("medicine").value = "";
+    document.getElementById("qty").value = "";
+    document.getElementById("price").value = "";
+}
+
+async function generateBill() {
+    const select = document.getElementById("patientName");
+    const patientId = select.value;
+    const patientName = select.options[select.selectedIndex].text;
+
+    if (!patientId) {
+        alert("Please select a patient");
+        return;
+    }
+
+    if (grandTotal === 0) {
+        alert("Please add at least one medicine");
+        return;
+    }
+
+    // Build description from table rows
+    const rows = Array.from(document.querySelectorAll('#billTable tbody tr'));
+    const description = rows.map(row => {
+        const cols = row.querySelectorAll('td');
+        return `${cols[0].innerText} (x${cols[1].innerText})`;
+    }).join(', ');
+
+    try {
+        const response = await fetch('/api/bills/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                patientId: patientId,
+                amount: grandTotal,
+                description: description
+            })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            // Store some data in localStorage for convenience, but the page will fetch from DB
+            localStorage.setItem("patientName", patientName);
+            localStorage.setItem("totalAmount", grandTotal);
+            
+            // ✅ Redirect to bill page with the real bill ID
+            window.location.href = `generate-bill.html?billId=${data.billId}`;
+        } else {
+            const errorData = await response.json();
+            alert(`Failed to save bill: ${errorData.message || 'Unknown error'}`);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred while saving the bill (Check console)');
+    }
+}
+
+function syncNavbar() {
+    const userId = localStorage.getItem('userId');
+    const userName = localStorage.getItem('userName');
+    const userRole = localStorage.getItem('userRole');
+
+    const doctorsLi = document.getElementById('nav-doctors-li');
+    const authSection = document.getElementById('nav-auth-section');
+
+    if (userId) {
+        if (doctorsLi) doctorsLi.style.display = 'block';
+        const roleIcon = userRole === 'doctor' ? '👨‍⚕️' : (userRole === 'patient' ? '👤' : (userRole === 'pharmacist' ? '💊' : '👤'));
+        const profilePage = userRole === 'doctor' ? 'doctor-dashboard.html' : (userRole === 'patient' ? 'patient-profile.html' : (userRole === 'pharmacist' ? 'pharmacy-billing.html' : 'admin-dashboard.html'));
+
+        authSection.innerHTML = `
+            <style>
+                .nav-profile-container { display: flex; align-items: center; gap: 15px; }
+                .nav-profile-link { 
+                    text-decoration: none; 
+                    font-weight: 700; 
+                    color: #667eea; 
+                    display: flex; 
+                    align-items: center; 
+                    gap: 8px; 
+                    font-size: 15px; 
+                    padding: 8px 15px;
+                    background: rgba(102, 126, 234, 0.1);
+                    border-radius: 12px;
+                    transition: all 0.3s ease;
+                }
+                .nav-profile-link:hover { 
+                    background: rgba(102, 126, 234, 0.2);
+                    transform: translateY(-1px);
+                }
+            </style>
+            <div class="nav-profile-container">
+                <a href="${profilePage}" class="nav-profile-link">${roleIcon} ${userName}</a>
+                <button onclick="logout()" class="btn btn-outline" style="padding: 10px 20px;">Logout</button>
+            </div>
+        `;
+    } else {
+        if (doctorsLi) doctorsLi.style.display = 'none';
+        authSection.innerHTML = `
+            <a href="index.html" class="btn btn-outline">🔐 Login</a>
+            <a href="register.html" class="btn btn-primary">📝 Register</a>
+        `;
+    }
+}
+
+
+function logout() {
+    localStorage.clear();
+    alert('👋 Logged out successfully!');
+    window.location.href = 'index.html';
+}
+
+function subscribeNewsletter(event) {
+    event.preventDefault();
+    alert('Thank you for subscribing to our newsletter!');
+    event.target.reset();
+}
+</script>
+
+</body>
+</html>

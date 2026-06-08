@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Bill -Lakeview Hospital</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #00b894;
+            --warning: #f9a825;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 15px 20px;
+            position: sticky;
+            top: 15px;
+            z-index: 1000;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; gap: 25px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-buttons { display: flex; gap: 15px; }
+        .btn { padding: 10px 25px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: all 0.3s; border: none; cursor: pointer; font-size: 14px; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3); }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* Bill Card */
+        .bill-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 820px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Bill Header */
+        .bill-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        .bill-header h2 { font-size: 26px; }
+        .bill-header-right { text-align: right; }
+        .bill-id { font-size: 14px; opacity: 0.9; margin-bottom: 5px; }
+        .bill-date { font-size: 18px; font-weight: bold; }
+
+        /* Bill Body */
+        .bill-body { padding: 35px 40px; }
+
+        /* Patient Section */
+        .patient-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        .patient-info label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 5px; }
+        .patient-info p { font-size: 20px; font-weight: 700; color: #333; }
+        .patient-badge { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border-radius: 50%; width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+
+        /* Charges Table */
+        .charges-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .charges-table th { background: #f8f9fa; padding: 14px 20px; text-align: left; font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+        .charges-table td { padding: 16px 20px; color: #333; border-bottom: 1px solid #f0f0f0; }
+        .charges-table tr:last-child td { border-bottom: none; }
+        .charges-table tr:hover td { background: rgba(102, 126, 234, 0.03); }
+        .charge-item { font-weight: 600; font-size: 15px; }
+        .charge-amount { font-weight: 700; color: var(--primary); font-size: 16px; }
+
+        /* Discount Row */
+        .discount-row { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .discount-row label { font-size: 14px; font-weight: 600; color: #555; min-width: 120px; }
+        .discount-input {
+            padding: 12px 16px; border-radius: 12px; border: 1.5px solid #ddd; font-size: 15px; outline: none; transition: border-color 0.3s; width: 160px;
+        }
+        .discount-input:focus { border-color: var(--primary); }
+        .discount-note { font-size: 12px; color: #aaa; }
+
+        /* Total Box */
+        .total-box {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .total-box .label { font-size: 16px; opacity: 0.9; }
+        .total-box .amount { font-size: 32px; font-weight: 800; }
+
+        /* Breakdown */
+        .breakdown { background: #f8f9fa; border-radius: 15px; padding: 20px; margin-bottom: 25px; }
+        .breakdown-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: #555; }
+        .breakdown-row:last-child { margin-bottom: 0; font-weight: bold; color: #333; border-top: 1px solid #ddd; padding-top: 10px; margin-top: 5px; }
+
+        /* Action Buttons */
+        .action-buttons { display: flex; gap: 15px; }
+        .pay-btn {
+            flex: 1; padding: 18px; border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; border: none; font-size: 17px; font-weight: bold; cursor: pointer;
+            transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .pay-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(118, 75, 162, 0.35); }
+        .print-btn {
+            padding: 18px 25px; border-radius: 15px; background: white;
+            border: 2px solid var(--primary); color: var(--primary); font-size: 17px;
+            font-weight: bold; cursor: pointer; transition: all 0.3s;
+        }
+        .print-btn:hover { background: var(--primary); color: white; }
+
+        .back-link { text-align: center; margin-top: 20px; color: #888; font-size: 14px; }
+        .back-link a { color: var(--primary); text-decoration: none; }
+
+        /* Footer */
+        .footer { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #e0e0e0; padding: 50px 20px 20px; }
+        .footer .container { max-width: 1200px; margin: 0 auto; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 35px; margin-bottom: 35px; }
+        .footer-column h4 { color: var(--primary); font-size: 18px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid rgba(102, 126, 234, 0.3); }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { color: #b0b0b0; text-decoration: none; transition: color 0.3s; }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; text-align: center; color: #888; font-size: 13px; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .nav-links { display: none; }
+            .bill-header { flex-direction: column; gap: 15px; text-align: center; }
+            .bill-header-right { text-align: center; }
+            .patient-section { flex-direction: column; gap: 15px; }
+            .action-buttons { flex-direction: column; }
+            .bill-body { padding: 25px 20px; }
+        }
+
+        /* Print Styles */
+        @media print {
+            .navbar, .footer, .action-buttons, .back-link, .discount-row {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+                min-height: auto !important;
+            }
+            .main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .bill-card {
+                box-shadow: none !important;
+                border: 1px solid #eee !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                animation: none !important;
+                backdrop-filter: none !important;
+                background: white !important;
+            }
+            .bill-header {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                border-radius: 0 !important;
+            }
+            .bill-header h2, .bill-header p, .bill-header div {
+                color: white !important;
+            }
+            .total-box {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                color: white !important;
+            }
+            .patient-badge {
+                border: 1px solid #667eea !important;
+                background: white !important;
+                color: #667eea !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🏥Lakeview Hospital</div>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="doctor-list.html">👨‍⚕️ Doctors</a></li>
+            <li><a href="pharmacy-billing.html">💊 Pharmacy</a></li>
+        </ul>
+        <div class="nav-buttons" id="nav-auth-section">
+            <!-- Dynamic Auth -->
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="bill-card">
+
+            <!-- Bill Header -->
+            <div class="bill-header">
+                <div>
+                    <h2>🧾 Bill Invoice</h2>
+                    <p style="opacity: 0.85; font-size: 15px; margin-top: 5px;">HealthCare Plus Hospital & Pharmacy</p>
+                </div>
+                <div class="bill-header-right">
+                    <div class="bill-id">Bill Number</div>
+                    <div class="bill-date" id="billId">#HCP-000000</div>
+                    <div style="margin-top: 8px; font-size: 13px; opacity: 0.85;" id="billDate">Date: --</div>
+                </div>
+            </div>
+
+            <!-- Bill Body -->
+            <div class="bill-body">
+
+                <!-- Patient Section -->
+                <div class="patient-section">
+                    <div class="patient-info">
+                        <label>Bill For</label>
+                        <p id="displayPatient">Patient Name</p>
+                    </div>
+                    <div class="patient-badge">👤</div>
+                </div>
+
+                <!-- Charges Table -->
+                <table class="charges-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="charge-item">
+                                💊 Real-Time Medicine Charge (from DB)
+                                <div id="medicineList" style="font-size: 12px; color: #666; font-weight: normal; margin-top: 5px;">(Loading items...)</div>
+                            </td>
+                            <td class="charge-amount" id="medicineChargesDisplay">₹ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td class="charge-item">🩺 Consultation Fee</td>
+                            <td class="charge-amount">₹ 200.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Discount Input -->
+                <div class="discount-row">
+                    <label>🏷️ Discount (₹)</label>
+                    <input type="number" class="discount-input" id="discount" value="0" placeholder="0" oninput="calculateTotal()">
+                    <span class="discount-note">Enter discount if applicable</span>
+                </div>
+
+                <!-- Breakdown -->
+                <div class="breakdown">
+                    <div class="breakdown-row">
+                        <span>Real-Time Medicine Charge (from DB)</span>
+                        <span id="breakMedicine">₹ 0.00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Consultation Fee</span>
+                        <span>₹ 200.00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Discount Applied</span>
+                        <span id="breakDiscount" style="color: #e74c3c;">- ₹ 0.00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Grand Total</span>
+                        <span id="breakTotal">₹ 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Total Box -->
+                <div class="total-box">
+                    <div>
+                        <div class="label">Grand Total Payable</div>
+                        <div style="font-size: 13px; opacity: 0.8; margin-top: 2px;">Inclusive of all charges</div>
+                    </div>
+                    <div class="amount">₹ <span id="displayTotal">0.00</span></div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="action-buttons">
+                    <button class="print-btn" onclick="window.print()">🖨️ Print</button>
+                    <button class="pay-btn" onclick="proceedToPayment()">💳 Proceed to Payment</button>
+                </div>
+
+                <div class="back-link">
+                    <a href="pharmacy-billing.html">⬅ Back to Pharmacy Billing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h4>🏥Lakeview Hospital</h4>
+                    <p style="color: #b0b0b0; font-size: 14px; line-height: 1.8;">Providing compassionate, world-class healthcare since 2000. Your health is our mission.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="home.html">🏠 Home</a></li>
+                        <li><a href="book-appointment.html">📅 Book Appointment</a></li>
+                        <li><a href="doctor-list.html">👨‍⚕️ Find a Doctor</a></li>
+                        <li><a href="pharmacy-billing.html">💊 Pharmacy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact Us</h4>
+                    <ul class="footer-links">
+                        <li>📍 123 Health Street, Bengaluru</li>
+                        <li>📞 <a href="tel:+919876543210">+91 9876543210</a></li>
+                        <li>✉️ <a href="mailto:info@healthcareplus.com">info@healthcareplus.com</a></li>
+                        <li>🕒 Emergency: <strong style="color: white;">24/7</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">&copy; 2026Lakeview Hospital. All rights reserved. | Bengaluru, India</div>
+        </div>
+    </footer>
+
+    <script>
+        let medicineTotal = 0;
+        const CONSULTATION = 200;
+        let currentBillId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncNavbar();
+            
+            // Extract billId from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentBillId = urlParams.get('billId');
+            
+            if (currentBillId) {
+                fetchBillDetails(currentBillId);
+            } else {
+                // Fallback to localStorage if no billId in URL (optional)
+                loadBillDataFromLocal();
+            }
+        });
+
+        async function fetchBillDetails(id) {
+            try {
+                const response = await fetch(`/api/bills/${id}`);
+                if (response.ok) {
+                    const bill = await response.json();
+                    
+                    // Populate UI with database data
+                    document.getElementById('displayPatient').textContent = bill.patientName;
+                    document.getElementById('billId').textContent = `#HCP-${bill.id}`; // Corrected ID
+                    document.getElementById('medicineList').textContent = bill.description || "Pharmacy-verified items";
+                    
+                    // Format date
+                    const dbDate = new Date(bill.billDate);
+                    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    document.getElementById('billDate').textContent = `Date: ${dbDate.toLocaleDateString('en-US', options)}`;
+
+                    medicineTotal = bill.amount;
+                    currentBillId = bill.id; // Corrected: Must set the ID for the payment redirect
+                    document.getElementById('medicineChargesDisplay').textContent = `₹ ${fmt(medicineTotal)}`;
+                    document.getElementById('breakMedicine').textContent = `₹ ${fmt(medicineTotal)}`;
+                    
+                    // Store for payment page
+                    localStorage.setItem('totalAmount', medicineTotal + CONSULTATION);
+                    
+                    calculateTotal();
+                } else {
+                    document.getElementById('medicineList').textContent = "Bill not found";
+                    alert('Bill not found in database');
+                }
+            } catch (error) {
+                console.error('Error fetching bill:', error);
+            }
+        }
+
+        function loadBillDataFromLocal() {
+            const name = localStorage.getItem('patientName') || 'Unknown Patient';
+            const amount = parseFloat(localStorage.getItem('totalAmount') || '0');
+            medicineTotal = amount;
+
+            document.getElementById('displayPatient').textContent = name;
+            document.getElementById('medicineChargesDisplay').textContent = `₹ ${fmt(amount)}`;
+            document.getElementById('breakMedicine').textContent = `₹ ${fmt(amount)}`;
+
+            const billNum = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('billId').textContent = `#HCP-${billNum}`;
+
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('billDate').textContent = `Date: ${new Date().toLocaleDateString('en-US', options)}`;
+
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const total = medicineTotal + CONSULTATION - discount;
+
+            document.getElementById('breakDiscount').textContent = `- ₹ ${fmt(discount)}`;
+            document.getElementById('breakTotal').textContent = `₹ ${fmt(total >= 0 ? total : 0)}`;
+            document.getElementById('displayTotal').textContent = fmt(total >= 0 ? total : 0);
+
+            // Store updated total for payment page
+            localStorage.setItem('totalAmount', total >= 0 ? total : 0);
+        }
+
+        function fmt(num) {
+            return parseFloat(num).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        }
+
+        function proceedToPayment() {
+            // Pass billId to payment page as well
+            const url = currentBillId ? `payment.html?billId=${currentBillId}` : 'payment.html';
+            window.location.href = url;
+        }
+
+        function syncNavbar() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            const userRole = localStorage.getItem('userRole');
+            const authSection = document.getElementById('nav-auth-section');
+
+            if (userId) {
+                const roleIcon = userRole === 'doctor' ? '👨‍⚕️' : (userRole === 'patient' ? '👤' : (userRole === 'pharmacist' ? '💊' : '👤'));
+                const profilePage = userRole === 'doctor' ? 'doctor-dashboard.html' : (userRole === 'patient' ? 'patient-profile.html' : 'pharmacy-billing.html');
+                authSection.innerHTML = `
+                    <style>.nav-profile-link { text-decoration: none; font-weight: bold; color: #667eea; display: flex; align-items: center; gap: 8px; font-size: 14px; } .nav-profile-link:hover { color: #764ba2; }</style>
+                    <a href="${profilePage}" class="nav-profile-link">${roleIcon} ${userName}</a>
+                    <button onclick="logout()" class="btn btn-outline" style="padding: 8px 15px; margin-left:15px;">Logout</button>
+                `;
+            } else {
+                authSection.innerHTML = `
+                    <a href="index.html" class="btn btn-outline">🔐 Login</a>
+                    <a href="register.html" class="btn btn-primary">📝 Register</a>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            alert('👋 Logged out successfully!');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

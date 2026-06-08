@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lakeview Hospital</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        /* CONSISTENT NAVBAR */
+        .navbar {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            margin: 10px 20px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #667eea; }
+        .nav-buttons { display: flex; gap: 15px; }
+        .btn {
+            padding: 10px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Login Form Container */
+        
+ /* WIDER FORM - CHANGED FROM 500px to 700px */
+ .form-wrapper {
+            max-width: 700px;  /* 🎯 WIDER: 500px → 700px */
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 60px;     /* 🎯 MORE PADDING: 50px → 60px */
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            width: 100%;
+        }
+        
+        /* WIDER FORM ELEMENTS */
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-bottom: 35px; 
+            font-size: 32px;    /* 🎯 BIGGER TITLE */
+            font-weight: 700;
+        }
+        .form-row {                 /* 🎯 NEW: Split email/password row */
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            flex: 1;
+        }
+        label { 
+            display: block; 
+            margin-bottom: 10px; 
+            color: #555; 
+            font-weight: 600; 
+            font-size: 16px; 
+        }
+        input[type="email"], input[type="password"], select {
+            width: 100%;
+            padding: 18px 22px;    /* 🎯 TALLER INPUTS */
+            margin-bottom: 0;      /* 🎯 NO BOTTOM MARGIN IN ROW */
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            font-size: 17px;
+            font-family: inherit;
+            background: #fafbfc;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: white;
+            transform: translateY(-1px);
+        }
+        .checkbox { 
+            display: flex; 
+            align-items: center; 
+            margin: 25px 0 30px 0; 
+            justify-content: center;
+        }
+        .checkbox input { 
+            width: 20px; 
+            height: 20px;
+            margin-right: 12px;
+        }
+        .checkbox label { 
+            margin: 0; 
+            font-weight: 500; 
+            cursor: pointer; 
+            color: #555;
+            font-size: 16px;
+        }
+        
+        /* Login Button - FULL WIDTH */
+        .login-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .login-btn:hover { 
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.4);
+        }
+        
+        .forgot-link { 
+            text-align: center; 
+            display: block; 
+            margin-bottom: 30px; 
+        }
+        .forgot-link a { 
+            color: #667eea; 
+            text-decoration: none; 
+            font-size: 16px; 
+            font-weight: 600;
+        }
+        .forgot-link a:hover { 
+            text-decoration: underline; 
+        }
+        
+        /* WIDER Register Section */
+        .register-section {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            padding: 30px;
+            border-radius: 18px;
+            text-align: center;
+            border: 3px solid #667eea;
+            margin-top: 25px;
+        }
+        .register-section h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .register-section select {
+            width: 100%;
+            max-width: 400px;      /* 🎯 WIDER SELECT */
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            font-size: 17px;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            background: white;
+        }
+        .register-btn {
+            width: 100%;
+            max-width: 400px;      /* 🎯 WIDER BUTTON */
+            padding: 16px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .register-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+        .register-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 60px 20px 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-column h4 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+            font-weight: 600;
+        }
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .logo-icon {
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .footer-about {
+            color: #b0b0b0;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .footer-links, .footer-contact {
+            list-style: none;
+            padding: 0;
+        }
+        .footer-links li, .footer-contact li {
+            margin-bottom: 12px;
+            transition: transform 0.2s;
+        }
+        .footer-links li:hover {
+            transform: translateX(5px);
+        }
+        .footer-links a {
+            color: #b0b0b0;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .footer-links a:hover {
+            color: #667eea;
+            text-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+        .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+        .social-icon:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            border-color: transparent;
+        }
+        .newsletter {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        .newsletter-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .newsletter-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 13px;
+        }
+        .newsletter-form input::placeholder { color: #888; }
+        .newsletter-form button {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .newsletter-form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 25px;
+            margin-top: 20px;
+        }
+        .footer-bottom-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-bottom-links {
+            display: flex;
+            gap: 25px;
+        }
+        .footer-bottom-links a {
+            color: #888;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s;
+        }
+        .footer-bottom-links a:hover { color: #667eea; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 15px; padding: 15px 20px; }
+            .hero { padding: 60px 20px; min-height: 60vh; }
+            .hero h1 { font-size: 32px; }
+            .services, .doctors, .cta { padding: 60px 20px; }
+            .stats { padding: 60px 20px; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .newsletter-form { flex-direction: column; }
+            .newsletter-form button { width: 100%; }
+            .footer-bottom-content { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONSISTENT NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">
+            <span>🏥</span>Lakeview Hospital
+        </div>
+        <ul class="nav-links">
+            <li><a href="home.html#home">🏠 Home</a></li>
+            <li><a href="home.html#services">Services</a></li>
+            <li id="nav-doctors-li" style="display: none;"><a href="doctor-list.html">Doctors</a></li>
+            <li><a href="home.html#contact">Contact</a></li>
+        </ul>
+        <div class="nav-buttons" id="nav-auth-section">
+            <a href="index.html" class="btn btn-outline" id="nav-login-btn">🔐 Login</a>
+            <a href="register.html" class="btn btn-primary" id="nav-register-btn">📝 Register</a>
+        </div>
+    </nav>
+
+   <!-- WIDER LOGIN FORM -->
+   <div class="form-wrapper">
+    <div class="form-container">
+        <h2>🔐 Login toLakeview  Portal</h2>
+        
+        <form id="loginForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+            </div>
+            
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+                <option value="">Select Role</option>
+                <option value="doctor">👨‍⚕️ Doctor</option>
+                <option value="patient">👤 Patient</option>
+                <option value="pharmacist">💊 Pharmacist</option>
+            </select>
+            
+            <div class="checkbox">
+                <input type="checkbox" id="remember" name="remember">
+                <label for="remember">Remember me</label>
+            </div>
+            
+            <button type="submit" class="login-btn">🚀 Login Securely</button>
+        </form>
+        
+        <div class="forgot-link">
+            <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+        
+        <div class="register-section">
+            <h3>📝 New User? Register Here</h3>
+            <label for="registerRole">Select Role:</label>
+            <select id="registerRole" onchange="updateButtonText()">
+                <option value="">-- Choose Role --</option>
+                <option value="doctor">👨‍⚕️ Doctor</option>
+                <option value="patient">👤 Patient</option>
+                <option value="pharmacist">💊 Pharmacist</option>
+            </select>
+            <button type="button" id="registerBtn" class="register-btn" onclick="goToRegistration()" disabled>
+                Select a role above
+            </button>
+        </div>
+    </div>
+</div>
+    <!-- CONSISTENT FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h4>🏥Lakeview Hospital</h4>
+                    <p style="color: #b0b0b0;">
+                        Complete healthcare solution for patients and doctors.
+                    </p>
+                </div>
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="home.html">🏠 Home</a></li>
+                        <li><a href="book-appointment.html">📅 Appointments</a></li>
+                        <li><a href="doctor-list.html">👨‍⚕️ Doctors</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="lab-results.html">🔬 Lab Results</a></li>
+                        <li><a href="prescriptions.html">💊 Prescriptions</a></li>
+                        <li><a href="telemedicine.html">📱 Telemedicine</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li>📍 Bengaluru, Karnataka</li>
+                        <li>📞 +91 9876543210</li>
+                        <li>✉️ support@healthcareplus.com</li>
+                        <li>🕒 Available 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026Lakeview Hospital. All rights reserved. | Secure Login Portal
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Update register button text based on selection
+        function updateButtonText() {
+            const role = document.getElementById('registerRole').value;
+            const btn = document.getElementById('registerBtn');
+            
+            if (role === 'doctor') {
+                btn.textContent = '👨‍⚕️ Register as Doctor';
+                btn.disabled = false;
+            } else if (role === 'patient') {
+                btn.textContent = '👤 Register as Patient';
+                btn.disabled = false;
+            } else if (role === 'pharmacist') {
+                btn.textContent = '💊 Register as Pharmacist';
+                btn.disabled = false;
+            } else {
+                btn.textContent = 'Select a role above';
+                btn.disabled = true;
+            }
+        }
+
+        // Redirect to respective registration page
+        function goToRegistration() {
+            const role = document.getElementById('registerRole').value;
+            
+            if (role === 'doctor') {
+                window.location.href = 'doctor-register.html';
+            } else if (role === 'patient') {
+                window.location.href = 'patient-register.html';
+            } else if (role === 'pharmacist') {
+                window.location.href = 'pharmacy-register.html';
+            } else {
+                alert('⚠️ Please select a role to register.');
+            }
+        }
+        
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('role').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store credentials if "Remember me" is checked
+                    if (remember) {
+                        localStorage.setItem('userEmail', email);
+                        localStorage.setItem('userRole', role);
+                    }
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('userId', data.user_id);
+                    localStorage.setItem('userName', data.name);
+                    
+                    alert('✅ Login Successful!');
+                    
+                    // Redirect based on role
+                    switch(role) {
+                        case 'admin':
+                            window.location.href = 'admin-dashboard.html';
+                            break;
+                        case 'doctor':
+                            window.location.href = 'doctor-dashboard.html';
+                            break;
+                        case 'patient':
+                            window.location.href = 'patient-profile.html';
+                            break;
+                        case 'pharmacist':
+                            window.location.href = 'pharmacy-billing.html';
+                            break;
+                    }
+                } else {
+                    alert('⚠️ ' + data.message);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('⚠️ Unable to connect to server.');
+            }
+        });
+
+        function syncNavbar() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            const userRole = localStorage.getItem('userRole');
+            
+            const doctorsLi = document.getElementById('nav-doctors-li');
+            const authSection = document.getElementById('nav-auth-section');
+            
+            if (userId) {
+                // Logged In
+                if (doctorsLi) doctorsLi.style.display = 'block';
+                
+                const roleIcon = userRole === 'doctor' ? '👨‍⚕️' : (userRole === 'patient' ? '👤' : '💊');
+                const profilePage = userRole === 'doctor' ? 'doctor-dashboard.html' : (userRole === 'patient' ? 'patient-profile.html' : (userRole === 'pharmacist' ? 'pharmacy-billing.html' : 'admin-dashboard.html'));
+
+                authSection.innerHTML = `
+                    <style>
+                        .nav-profile-link { text-decoration: none; font-weight: bold; color: #667eea; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+                        .nav-profile-link:hover { color: #764ba2; }
+                    </style>
+                    <a href="${profilePage}" class="nav-profile-link">${roleIcon} ${userName}</a>
+                    <button onclick="logout()" class="btn btn-outline" style="padding: 8px 15px; margin-left:15px;">Logout</button>
+                `;
+            } else {
+                // Guest
+                if (doctorsLi) doctorsLi.style.display = 'none';
+                authSection.innerHTML = `
+                    <a href="index.html" class="btn btn-outline">🔐 Login</a>
+                    <a href="register.html" class="btn btn-primary">📝 Register</a>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            alert('👋 Logged out successfully!');
+            window.location.href = 'index.html';
+        }
+
+        // Auto-fill saved credentials
+        window.onload = function() {
+            syncNavbar();
+            const savedEmail = localStorage.getItem('userEmail');
+            const savedRole = localStorage.getItem('userRole');
+            
+            if (savedEmail) {
+                document.getElementById('email').value = savedEmail;
+                document.getElementById('remember').checked = true;
+            }
+            if (savedRole) {
+                document.getElementById('role').value = savedRole;
+            }
+        };
+    </script>
+</body>
+</html>

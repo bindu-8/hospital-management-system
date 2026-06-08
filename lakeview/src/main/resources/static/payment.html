@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment -Lakeview Hospital</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --glass: rgba(255, 255, 255, 0.9);
+            --text-dark: #2d3436;
+            --success: #00b894;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-dark);
+        }
+
+        /* Navigation - Consistent with the rest of the app */
+        .navbar {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 15px 20px;
+            position: sticky;
+            top: 15px;
+            z-index: 1000;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; gap: 25px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-buttons { display: flex; gap: 15px; }
+        .btn { padding: 10px 25px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: all 0.3s; border: none; cursor: pointer; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; }
+
+        /* Payment Container */
+        .payment-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .payment-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Bill Summary Panel */
+        .summary-panel {
+            background: rgba(102, 126, 234, 0.05);
+            padding: 40px;
+            border-right: 1px solid rgba(0,0,0,0.05);
+        }
+        .summary-panel h2 { font-size: 22px; margin-bottom: 30px; color: var(--secondary); display: flex; align-items: center; gap: 10px; }
+        
+        .bill-details { margin-bottom: 30px; }
+        .detail-item { margin-bottom: 20px; }
+        .detail-item label { font-size: 13px; color: #666; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .detail-item p { font-size: 18px; font-weight: 600; color: #333; }
+
+        .total-amount {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            margin-top: 40px;
+        }
+        .total-amount label { font-size: 14px; color: var(--secondary); font-weight: bold; }
+        .total-amount .price { font-size: 32px; font-weight: 800; color: var(--primary); margin-top: 5px; }
+
+        /* Payment Panel */
+        .payment-panel {
+            padding: 40px;
+        }
+        .payment-panel h3 { margin-bottom: 25px; font-size: 20px; }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .method-card {
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .method-card:hover { border-color: var(--primary); background: rgba(102, 126, 234, 0.05); }
+        .method-card.active { border-color: var(--primary); background: rgba(102, 126, 234, 0.1); }
+        .method-card .icon { font-size: 24px; display: block; margin-bottom: 8px; }
+        .method-card span { font-size: 14px; font-weight: 600; }
+        .method-card .check { position: absolute; top: 8px; right: 8px; color: var(--success); opacity: 0; }
+        .method-card.active .check { opacity: 1; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #555; }
+        .input-group input { 
+            width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid #ddd; font-size: 15px; outline: none; transition: border-color 0.3s;
+        }
+        .input-group input:focus { border-color: var(--primary); }
+
+        .pay-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .pay-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3); }
+        .pay-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        /* Loading Spinner */
+        .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Success Overlay */
+        .success-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .success-card {
+            background: white; padding: 50px; border-radius: 30px; text-align: center; max-width: 400px; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .success-icon { font-size: 80px; color: var(--success); margin-bottom: 20px; display: block; }
+        .success-card h3 { font-size: 24px; margin-bottom: 10px; }
+        .success-card p { color: #666; margin-bottom: 30px; }
+
+        @media (max-width: 768px) {
+            .payment-card { grid-template-columns: 1fr; }
+            .summary-panel { border-right: none; border-bottom: 1px solid rgba(0,0,0,0.05); }
+            .navbar { padding: 15px 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">🏥Lakeview Hospital</div>
+        <ul class="nav-links">
+            <li><a href="home.html">🏠 Home</a></li>
+            <li><a href="doctor-list.html">👨‍⚕️ Doctors</a></li>
+            <li><a href="pharmacy-billing.html">💊 Pharmacy</a></li>
+        </ul>
+        <div class="nav-buttons" id="nav-auth-section">
+            <!-- Dynamic auth content -->
+        </div>
+    </nav>
+
+    <div class="payment-container">
+        <div class="payment-card">
+            <!-- Left Panel: Summary -->
+            <div class="summary-panel">
+                <h2>📑 Bill Summary</h2>
+                <div class="bill-details">
+                    <div class="detail-item">
+                        <label>Patient Name</label>
+                        <p id="displayPatientName">John Doe</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Real-Time Medicine Charge (from DB)</label>
+                        <p id="displayMedicineCharge">₹ 0.00</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Consultation Fee</label>
+                        <p>₹ 800.00</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Bill Reference</label>
+                        <p id="billRef">#HCP-992384</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Date</label>
+                        <p id="billDate">April 02, 2026</p>
+                    </div>
+                </div>
+                
+                <div class="total-amount">
+                    <label>Grand Total Payable</label>
+                    <div class="price">₹ <span id="displayTotal">0.00</span></div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="pharmacy-billing.html" style="color: #888; text-decoration: none; font-size: 14px;">⬅ Back to billing</a>
+                </div>
+            </div>
+
+            <!-- Right Panel: Payment -->
+            <div class="payment-panel">
+                <h3>💳 Payment Method</h3>
+                
+                <div class="payment-methods">
+                    <div class="method-card active" onclick="selectMethod(this, 'upi')">
+                        <span class="icon">📱</span>
+                        <span>UPI Pay</span>
+                        <span class="check">✔</span>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'card')">
+                        <span class="icon">💳</span>
+                        <span>Card</span>
+                        <span class="check">✔</span>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'netbanking')">
+                        <span class="icon">🏦</span>
+                        <span>Net Banking</span>
+                        <span class="check">✔</span>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'wallet')">
+                        <span class="icon">👛</span>
+                        <span>Wallet</span>
+                        <span class="check">✔</span>
+                    </div>
+                </div>
+
+                <div id="method-details">
+                    <!-- UPI Details by default -->
+                    <div class="input-group">
+                        <label>UPI ID (BHIM/PhonePe/GPay)</label>
+                        <input type="text" placeholder="example@upi" id="upiId">
+                    </div>
+                </div>
+
+                <button class="pay-btn" id="payBtn" onclick="processPayment()">
+                    <span class="spinner" id="paySpinner"></span>
+                    <span id="btnText">Process Secure Payment</span>
+                </button>
+                
+                <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #888; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <span>🔒</span> 256-bit SSL Secure Encryption
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-card">
+            <span class="success-icon">✅</span>
+            <h3>Payment Successful!</h3>
+            <p>Your transaction has been processed securely. A confirmation has been sent to your email.</p>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 15px; margin-bottom: 25px; font-size: 14px;">
+                <p>Transaction ID: <strong id="txnId">#TXN-88273645</strong></p>
+            </div>
+            <button class="btn btn-primary" onclick="window.location.href='home.html'" style="width: 100%;">Return to Home</button>
+        </div>
+    </div>
+
+    <script>
+        let currentBillId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncNavbar();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            currentBillId = urlParams.get('billId');
+            
+            if (currentBillId) {
+                fetchBillDetails(currentBillId);
+            } else {
+                loadBillDataFromLocal();
+            }
+        });
+
+        async function fetchBillDetails(id) {
+            try {
+                const response = await fetch(`/api/bills/${id}`);
+                if (response.ok) {
+                    const bill = await response.json();
+                    
+                    document.getElementById('displayPatientName').textContent = bill.patientName;
+                    
+                    const medicineAmt = parseFloat(bill.amount);
+                    const consultationAmt = 800; // Fixed
+                    const totalAmt = medicineAmt + consultationAmt;
+
+                    document.getElementById('displayMedicineCharge').textContent = `₹ ${medicineAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                    document.getElementById('displayTotal').textContent = totalAmt.toLocaleString('en-IN', {
+                        minimumFractionDigits: 2
+                    });
+                    
+                    document.getElementById('billRef').textContent = `#HCP-${bill.id}`;
+                    const dbDate = new Date(bill.billDate);
+                    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    document.getElementById('billDate').textContent = dbDate.toLocaleDateString('en-US', options);
+                }
+            } catch (error) {
+                console.error('Error fetching bill:', error);
+            }
+        }
+
+        function loadBillDataFromLocal() {
+            const name = localStorage.getItem('patientName') || 'Guest Patient';
+            const total = localStorage.getItem('totalAmount') || '0.00';
+            
+            document.getElementById('displayPatientName').textContent = name;
+            document.getElementById('displayTotal').textContent = parseFloat(total).toLocaleString('en-IN', {
+                minimumFractionDigits: 2
+            });
+            
+            const randomId = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('billRef').textContent = `#HCP-${randomId}`;
+            
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('billDate').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        function selectMethod(el, method) {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            
+            const details = document.getElementById('method-details');
+            if (method === 'card') {
+                details.innerHTML = `
+                    <div class="input-group">
+                        <label>Card Number</label>
+                        <input type="text" placeholder="XXXX XXXX XXXX XXXX">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Expiry (MM/YY)</label>
+                            <input type="text" placeholder="MM/YY">
+                        </div>
+                        <div class="input-group">
+                            <label>CVV</label>
+                            <input type="password" placeholder="***">
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'upi') {
+                details.innerHTML = `
+                    <div class="input-group">
+                        <label>UPI ID (BHIM/PhonePe/GPay)</label>
+                        <input type="text" placeholder="example@upi">
+                    </div>
+                `;
+            } else {
+                details.innerHTML = `
+                    <div class="input-group">
+                        <label>Select Provider</label>
+                        <select style="width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid #ddd; outline: none;">
+                            <option>HDFC Bank</option>
+                            <option>ICICI Bank</option>
+                            <option>SBI</option>
+                            <option>Axis Bank</option>
+                        </select>
+                    </div>
+                `;
+            }
+        }
+
+        async function processPayment() {
+            const btn = document.getElementById('payBtn');
+            const spinner = document.getElementById('paySpinner');
+            const btnText = document.getElementById('btnText');
+
+            // 1. Loading State
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Verifying...';
+
+            try {
+                console.log("Starting payment process for bill ID:", currentBillId);
+                
+                // 2. Simulate Payment Gateway Delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                btnText.textContent = 'Finalizing...';
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // 3. Update Database if currentBillId exists
+                if (currentBillId) {
+                    console.log("Sending PUT request to: /api/bills/" + currentBillId + "/pay");
+                    const response = await fetch(`/api/bills/${currentBillId}/pay`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error("Server Error:", errorText);
+                        throw new Error(`Server returned ${response.status}: ${errorText || 'Unknown Error'}`);
+                    }
+                    console.log("Database updated successfully.");
+                } else {
+                    console.warn("No currentBillId found. Transaction will be marked as guest/local.");
+                }
+
+                // 4. Generate Random Txn ID
+                const txnId = 'TXN-' + Math.floor(Math.random() * 900000000);
+                document.getElementById('txnId').textContent = txnId;
+
+                // 5. Success State
+                document.getElementById('successOverlay').style.display = 'flex';
+                
+                // Clear billing data from local storage
+                localStorage.removeItem('patientName');
+                localStorage.removeItem('totalAmount');
+            } catch (error) {
+                console.error('Payment Flow Error:', error);
+                alert(`Status Update Failed: ${error.message}\n(Please check console for details)`);
+                
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = 'Retry Payment';
+            }
+        }
+
+        function syncNavbar() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            const userRole = localStorage.getItem('userRole');
+            
+            const authSection = document.getElementById('nav-auth-section');
+            
+            if (userId) {
+                const roleIcon = userRole === 'doctor' ? '👨‍⚕️' : (userRole === 'patient' ? '👤' : (userRole === 'pharmacist' ? '💊' : '👤'));
+                const profilePage = userRole === 'doctor' ? 'doctor-dashboard.html' : (userRole === 'patient' ? 'patient-profile.html' : (userRole === 'pharmacist' ? 'pharmacy-billing.html' : 'admin-dashboard.html'));
+
+                authSection.innerHTML = `
+                    <style>
+                        .nav-profile-link { text-decoration: none; font-weight: bold; color: #667eea; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+                        .nav-profile-link:hover { color: #764ba2; }
+                    </style>
+                    <a href="${profilePage}" class="nav-profile-link">${roleIcon} ${userName}</a>
+                    <button onclick="logout()" class="btn btn-outline" style="padding: 8px 15px; margin-left:15px;">Logout</button>
+                `;
+            } else {
+                authSection.innerHTML = `
+                    <a href="index.html" class="btn btn-outline">🔐 Login</a>
+                    <a href="register.html" class="btn btn-primary">📝 Register</a>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            alert('👋 Logged out successfully!');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

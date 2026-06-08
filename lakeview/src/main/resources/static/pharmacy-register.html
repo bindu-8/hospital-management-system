@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Registration -Lakeview Hospital</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+/* Navbar */
+.navbar {
+    background: white;
+    border-radius: 20px;
+    padding: 15px 30px;
+    margin: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+}
+
+.btn {
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.btn-outline {
+    border: 1px solid #667eea;
+    color: #667eea;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+/* Form */
+.form-container {
+    background: white;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 700px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    flex: 1;
+}
+
+label {
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 5px;
+    display: block;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+input:focus, select:focus {
+    border-color: #667eea;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+/* Success message */
+.success {
+    display: none;
+    text-align: center;
+    color: green;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div>🏥Lakeview Hospital</div>
+    <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="home.html">Services</a></li>
+    </ul>
+    <div>
+        <a href="index.html" class="btn btn-outline">Login</a>
+    </div>
+</nav>
+
+<!-- Form -->
+<div class="form-container">
+    <h2>💊 Pharmacy Registration</h2>
+
+    <form id="pharmacyForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Pharmacy Name (Manager Name)</label>
+                <input type="text" name="name" placeholder="City Pharmacy" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="example@domain.com" title="Enter your email address" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create a password" required>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" name="phone" pattern="[0-9]{10}" placeholder="9876543210" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>License Number</label>
+                <input type="text" name="license" placeholder="PHARM-XXX-123" required>
+            </div>
+            <div class="form-group">
+                <label>Operating Hours</label>
+                <input type="text" name="hours" placeholder="09:00 AM - 10:00 PM" required>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+            <label>Complete Address</label>
+            <input type="text" name="address" placeholder="123 Health Street..." required>
+        </div>
+
+        <button type="submit">Complete Registration</button>
+    </form>
+
+    <div class="success" id="successMsg">
+        ✅ Pharmacy Registered Successfully!
+    </div>
+</div>
+
+<script>
+document.getElementById("pharmacyForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const payload = {
+        name: document.querySelector('input[name="name"]').value,
+        email: document.querySelector('input[name="email"]').value,
+        password: document.querySelector('input[name="password"]').value,
+        phone: document.querySelector('input[name="phone"]').value,
+        role: 'pharmacist',
+        address: document.querySelector('input[name="address"]').value,
+        specialty: document.querySelector('input[name="license"]').value // Storing license in specialty for generic mapping
+    };
+
+    try {
+        const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        if (response.ok) {
+            document.getElementById("successMsg").style.display = "block";
+            this.reset();
+            setTimeout(() => {
+                alert('Registration successful! Please login with your credentials.');
+                window.location.href = 'index.html';
+            }, 2000);
+        } else {
+            const data = await response.json();
+            alert('⚠️ Registration failed: ' + (data.message || 'Unknown error.'));
+        }
+    } catch (error) {
+        alert('⚠️ Unable to connect to backend.');
+    }
+});
+</script>
+
+</body>
+</html>
